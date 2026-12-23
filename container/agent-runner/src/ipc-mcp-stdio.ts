@@ -102,7 +102,7 @@ server.tool(
 
 server.tool(
   'send_document',
-  'Send a file (PDF, zip, docx, etc.) to the user or group as a document attachment. Save the file to /workspace/group/attachments/ first, then call this tool with the path. Supports an optional caption with Telegram Markdown formatting. Not for images — use send_photo for those. Telegram caps document uploads at 50MB.',
+  'Send a file (PDF, zip, docx, etc.) to the user or group as a document attachment. Save the file to /workspace/group/attachments/ first, then call this tool with the path. Supports an optional caption with Telegram Markdown formatting. Not for images — use send_photo for those. Telegram caps document uploads at 50MB; for files over ~20MB, or ones the user says did not arrive, prefer the yandex-disk skill (upload and send a link) when this group has access.',
   {
     file_path: z
       .string()

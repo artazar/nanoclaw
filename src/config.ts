@@ -12,6 +12,7 @@ const envConfig = readEnvFile([
   'ONECLI_URL',
   'TZ',
   'AGENT_MODEL',
+  'ONECLI_MAIN_AGENT',
 ]);
 
 export const ASSISTANT_NAME =
@@ -57,6 +58,12 @@ export const DATA_DIR = path.resolve(PROJECT_ROOT, 'data');
 // Unset means the Agent SDK's own default.
 export const AGENT_MODEL =
   process.env.AGENT_MODEL || envConfig.AGENT_MODEL || undefined;
+
+// OneCLI agent identifier for the main group. Unset means OneCLI's default
+// agent (which may see every secret). Set it when several instances share one
+// OneCLI so each main group gets only the secrets assigned to its own agent.
+export const ONECLI_MAIN_AGENT =
+  process.env.ONECLI_MAIN_AGENT || envConfig.ONECLI_MAIN_AGENT || undefined;
 
 export const CONTAINER_IMAGE =
   process.env.CONTAINER_IMAGE || 'nanoclaw-agent:latest';

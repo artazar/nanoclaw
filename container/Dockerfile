@@ -68,6 +68,11 @@ COPY scripts/make-slides.js /opt/create-video/make-slides.js
 COPY scripts/create-video.sh /usr/local/bin/create-video
 RUN chmod +x /usr/local/bin/create-video
 
+# Yandex Disk CLI (no deps; auth is injected by the OneCLI gateway). Symlinked
+# so Node sees the .mjs realpath and loads it as an ES module.
+COPY scripts/yadisk.mjs /opt/yadisk/yadisk.mjs
+RUN chmod +x /opt/yadisk/yadisk.mjs && ln -s /opt/yadisk/yadisk.mjs /usr/local/bin/yadisk
+
 # Set Chromium path for agent-browser
 ENV AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium
 ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium

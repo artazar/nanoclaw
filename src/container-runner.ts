@@ -15,6 +15,7 @@ import {
   GROUPS_DIR,
   IDLE_TIMEOUT,
   INSTANCE_ID,
+  ONECLI_MAIN_AGENT,
   ONECLI_URL,
   TIMEZONE,
 } from './config.js';
@@ -267,12 +268,15 @@ function buildVolumeMounts(
 async function buildContainerArgs(
   mounts: VolumeMount[],
   containerName: string,
+  groupFolder: string,
   agentIdentifier?: string,
 ): Promise<string[]> {
   const args: string[] = ['run', '-i', '--rm', '--name', containerName];
 
   // Pass host timezone so container's local time matches the user's
   args.push('-e', `TZ=${TIMEZONE}`);
+  // Lets container tools namespace per-group data (e.g. yadisk subfolders)
+  args.push('-e', `NANOCLAW_GROUP_FOLDER=${groupFolder}`);
 
   // OneCLI gateway handles credential injection — containers never see real secrets.
   // The gateway intercepts HTTPS traffic and injects API keys or OAuth tokens.
@@ -345,13 +349,15 @@ export async function runContainerAgent(
   const mounts = buildVolumeMounts(group, input.isMain);
   const safeName = group.folder.replace(/[^a-zA-Z0-9-]/g, '-');
   const containerName = `nanoclaw-${INSTANCE_ID}-${safeName}-${Date.now()}`;
-  // Main group uses the default OneCLI agent; others use their own agent.
+  // Main group uses ONECLI_MAIN_AGENT if set, else the default OneCLI agent;
+  // others use their own agent.
   const agentIdentifier = input.isMain
-    ? undefined
+    ? ONECLI_MAIN_AGENT
     : group.folder.toLowerCase().replace(/_/g, '-');
   const containerArgs = await buildContainerArgs(
     mounts,
     containerName,
+    group.folder,
     agentIdentifier,
   );
 

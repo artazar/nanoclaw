@@ -10,6 +10,7 @@ import {
   GROUPS_DIR,
   IDLE_TIMEOUT,
   MAX_MESSAGES_PER_PROMPT,
+  ONECLI_MAIN_AGENT,
   ONECLI_URL,
   POLL_INTERVAL,
   TIMEZONE,
@@ -81,8 +82,10 @@ const queue = new GroupQueue();
 const onecli = new OneCLI({ url: ONECLI_URL });
 
 function ensureOneCLIAgent(jid: string, group: RegisteredGroup): void {
-  if (group.isMain) return;
-  const identifier = group.folder.toLowerCase().replace(/_/g, '-');
+  if (group.isMain && !ONECLI_MAIN_AGENT) return;
+  const identifier = group.isMain
+    ? ONECLI_MAIN_AGENT!
+    : group.folder.toLowerCase().replace(/_/g, '-');
   onecli.ensureAgent({ name: group.name, identifier }).then(
     (res) => {
       logger.info(
